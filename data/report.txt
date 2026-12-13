@@ -1,0 +1,11 @@
+STUDENT SAVINGS GOAL TRACKER REPORT
+-----------------------------------
+Goal count: 1
+Completed goals: 0
+Total targets: Rs.20000
+Total saved: Rs.0
+Total remaining: Rs.20000
+Saved by type:
+ShortTerm: Rs.0
+LongTerm: Rs.0
+
