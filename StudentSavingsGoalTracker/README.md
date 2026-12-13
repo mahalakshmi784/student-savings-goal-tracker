@@ -1,86 +1,63 @@
 # Student Savings Goal Tracker
 
-A Java 21 console application for recording student savings goals and contributions.
+> A Java console-based application that helps students record short-term and long-term savings goals, log contributions, track real-time progress, and generate persistent financial reports.
 
-## Features
-- Add ShortTerm and LongTerm goals.
-- Reject duplicate goal titles (case-insensitive).
-- Record contributions against a goal.
-- Prevent contributions from exceeding the goal target.
-- View saved amount, remaining amount, percentage and completion status.
-- View contribution history.
-- Generate and save a summary report.
-- Persist records in UTF-8 text files.
-- Validate stored records at startup.
+---
 
-## Project structure
+## 1. Project Description
+
+**Student Savings Goal Tracker** is a single-user, menu-driven Core Java (JDK 21) console application built to solve everyday student budgeting challenges—such as saving incrementally for textbooks, courses, or a laptop. Instead of relying on scattered manual notes, the application calculates cumulative savings, remaining target amounts, and completion percentages directly from contribution records while keeping all monetary values in whole rupees (`int` and `long`). All records and summary reports are persistently stored in structured UTF-8 text files so data survives application restarts.
+
+---
+
+## 2. Features & Modules
+
+1. **Goal Records Module:**
+    - Create `ShortTerm` or `LongTerm` savings goals with a required title and target amount (`₹1` to `₹10,00,000`).
+    - Automatically prevents duplicate goal titles using case-insensitive normalization (`trim()` + `toLowerCase(Locale.ROOT)`).
+    - Keeps goal titles, categories, and targets immutable after creation.
+2. **Contribution Entry Module:**
+    - Record positive rupee deposits against any valid existing Goal ID along with a mandatory note.
+    - Blocks deposits that would exceed the remaining target amount or contributions to already completed goals.
+3. **Goal Progress Module:**
+    - Dynamically computes total saved amount (`long`), remaining balance (`target - saved`), and percentage completion (`saved * 100.0 / target`).
+    - Automatically marks a goal as **Complete** once total saved equals the target amount.
+4. **Savings Reports Module:**
+    - Displays total goal count, completed goals count, combined targets, total saved, and total remaining rupees.
+    - Breaks down saved totals by category (`ShortTerm` vs. `LongTerm`) using parallel arrays (`String[2]` and `long[2]`).
+    - Exports formatted summary reports to `data/report.txt`.
+
+---
+
+## 3. Technologies & Core Java Concepts Used
+
+| Concept / Layer | Implementation |
+| :--- | :--- |
+| **Language & Runtime** | Java (JDK 21), Console I/O (`Scanner` with `nextLine()`) |
+| **OOP Principles** | Abstract `Goal` superclass; `ShortTermGoal` & `LongTermGoal` overriding `getGoalType()`; private encapsulated fields; composition in `SavingsService` |
+| **Arrays** | `String[2]` (`{"ShortTerm", "LongTerm"}`) and `long[2]` for category-wise saved totals |
+| **Collections (`java.util`)** | `ArrayList<Goal>`, `ArrayList<Contribution>`, and `HashSet<String>` for duplicate title rejection |
+| **File Handling (`java.nio.file`)** | UTF-8 `BufferedReader` & `BufferedWriter` via `Files.newBufferedReader` / `Files.newBufferedWriter`, `try-with-resources`, and atomic `Files.move(..., REPLACE_EXISTING)` |
+
+---
+
+## 4. Application Architecture & Project Structure
+
+The project follows a clean separation of concerns across **7 classes**:
+
 ```text
 StudentSavingsGoalTracker/
 ├── src/
-│   ├── Goal.java
-│   ├── ShortTermGoal.java
-│   ├── LongTermGoal.java
-│   ├── Contribution.java
-│   ├── SavingsService.java
-│   ├── FileManager.java
-│   └── Main.java
-└── data/
-    └── (created/filled automatically)
-```
-
-## Run using Command Prompt
-
-Open Command Prompt in the `StudentSavingsGoalTracker` folder.
-
-Compile:
-```bash
-javac -d out src/*.java
-```
-
-Run:
-```bash
-java -cp out Main
-```
-
-Use JDK 21 (or a compatible recent JDK).
-
-## Menu
-1. Add short-term goal
-2. Add long-term goal
-3. View goals and progress
-4. Add contribution
-5. View contribution history
-6. View reports
-0. Exit
-
-## Data formats
-`data/goals.txt`
-```text
-id|type|title|targetRupees
-```
-
-`data/contributions.txt`
-```text
-id|goalId|amountRupees|note
-```
-
-`data/report.txt` contains a readable summary.
-
-The `data` directory and record files are created as needed. Do not manually add header rows to the record files.
-
-## Important rules
-- Goal target must be between 1 and 1,000,000 rupees.
-- Contribution amount must be positive.
-- A contribution must reference an existing goal.
-- Total contributions cannot exceed a goal target.
-- Goal title is unique ignoring case and surrounding spaces.
-- Text fields cannot contain `|` or line breaks.
-- IDs are generated separately for goals and contributions.
-- Progress is calculated from contribution records; it is not stored as a duplicate counter.
-
-## Sample test
-1. Add LongTerm goal: Laptop, target 15000.
-2. Add contribution: goal ID 1, amount 5000, note First saving.
-3. View progress: saved 5000, remaining 10000, progress 33.33%.
-4. Try adding 10001 more: the application must refuse it.
-5. Exit and restart: the goal and contribution should still be available.
+│   ├── Goal.java              # Abstract base class (id, title, targetRupees, abstract getGoalType())
+│   ├── ShortTermGoal.java     # Subclass overriding getGoalType() -> "ShortTerm"
+│   ├── LongTermGoal.java      # Subclass overriding getGoalType() -> "LongTerm"
+│   ├── Contribution.java      # Model representing individual deposit records
+│   ├── SavingsService.java    # Core business logic, validations, calculations, and collections
+│   ├── FileManager.java       # UTF-8 file loading, atomic saving, and report export
+│   └── Main.java              # Console menu loop and single Scanner input handling
+├── data/
+│   ├── goals.txt              # Pipe-delimited goal records (id|type|title|targetRupees)
+│   ├── contributions.txt      # Pipe-delimited contribution records (id|goalId|amountRupees|note)
+│   └── report.txt             # Generated human-readable savings report
+├── .gitignore
+└── README.md
